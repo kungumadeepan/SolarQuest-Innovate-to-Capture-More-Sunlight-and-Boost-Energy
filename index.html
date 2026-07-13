@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarQuest - Innovate & Maximize Sunlight Energy</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- MathJax to render LaTeX equations -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-sun-plant-wilt"></i>
+                </div>
+                <div>
+                    <h1>SolarQuest</h1>
+                    <p class="subtitle">Innovate to Capture More Sunlight & Boost Energy</p>
+                </div>
+            </div>
+            
+            <!-- Quick Dashboard Stats -->
+            <div class="header-stats">
+                <div class="stat-card mini">
+                    <span class="stat-label"><i class="fa-solid fa-bolt text-amber"></i> Power</span>
+                    <span class="stat-value" id="stat-power">0.0 W</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-label"><i class="fa-solid fa-battery-three-quarters text-green"></i> Daily Yield</span>
+                    <span class="stat-value" id="stat-yield">0.00 kWh</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-label"><i class="fa-solid fa-wallet text-cyan"></i> Energy Points</span>
+                    <span class="stat-value" id="stat-revenue">0 EP</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-label"><i class="fa-solid fa-gauge-high text-purple"></i> Efficiency</span>
+                    <span class="stat-value" id="stat-efficiency">18.0%</span>
+                </div>
+            </div>
+
+            <!-- Active Quest Display -->
+            <div class="active-quest-header" id="active-quest-display">
+                <div class="quest-tag">Active Quest: Sandbox Mode</div>
+                <div class="quest-goal" id="quest-header-goal">Experiment freely!</div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="app-layout">
+            
+            <!-- COLUMN 1: CONTROL PANEL -->
+            <aside class="sidebar-panel control-sidebar">
+                <div class="panel-section-title">
+                    <i class="fa-solid fa-sliders"></i> Environmental Controls
+                </div>
+                
+                <!-- Time controls -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="slider-time"><i class="fa-solid fa-clock"></i> Time of Day</label>
+                        <span class="control-value" id="val-time">12:00</span>
+                    </div>
+                    <input type="range" id="slider-time" min="0" max="23.9" step="0.1" value="12">
+                    <div class="time-controls-row">
+                        <button class="btn-icon" id="btn-play" title="Play Simulation"><i class="fa-solid fa-play"></i></button>
+                        <button class="btn-icon" id="btn-pause" title="Pause Simulation"><i class="fa-solid fa-pause"></i></button>
+                        <select id="select-time-speed" class="custom-select">
+                            <option value="0.25">0.25h/sec</option>
+                            <option value="0.5" selected>0.5h/sec</option>
+                            <option value="1">1.0h/sec</option>
+                            <option value="2">2.0h/sec</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Location & Season -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="slider-latitude"><i class="fa-solid fa-earth-americas"></i> Latitude</label>
+                        <span class="control-value" id="val-latitude">35° N</span>
+                    </div>
+                    <input type="range" id="slider-latitude" min="-90" max="90" step="1" value="35">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="select-season"><i class="fa-solid fa-calendar-days"></i> Season</label>
+                    </div>
+                    <select id="select-season" class="custom-select w-100">
+                        <option value="80">Equinox (Spring / Autumn)</option>
+                        <option value="172" selected>Summer Solstice (June 21)</option>
+                        <option value="355">Winter Solstice (Dec 21)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="select-ground"><i class="fa-solid fa-mountain"></i> Ground Reflectance (Albedo)</label>
+                    </div>
+                    <select id="select-ground" class="custom-select w-100">
+                        <option value="grass" selected>Grass (Albedo: 20%)</option>
+                        <option value="sand">Desert Sand (Albedo: 40%)</option>
+                        <option value="concrete">Concrete (Albedo: 30%)</option>
+                        <option value="snow">Fresh Snow (Albedo: 80%)</option>
+                    </select>
+                </div>
+
+                <div class="panel-section-title mt-4">
+                    <i class="fa-solid fa-solar-panel"></i> Panel Geometry & Tracking
+                </div>
+
+                <!-- Tracking type selector -->
+                <div class="control-group">
+                    <label class="control-label-direct"><i class="fa-solid fa-arrows-spin"></i> Tracking System</label>
+                    <div class="radio-card-group">
+                        <label class="radio-card">
+                            <input type="radio" name="tracking-mode" value="fixed" checked>
+                            <div class="radio-card-content">
+                                <span class="title">Fixed Angle</span>
+                                <span class="desc">Manual tilt & azimuth</span>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="tracking-mode" value="single">
+                            <div class="radio-card-content">
+                                <span class="title">1-Axis Tracker</span>
+                                <span class="desc">Tracks Sun E-to-W</span>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="tracking-mode" value="dual">
+                            <div class="radio-card-content">
+                                <span class="title">2-Axis Tracker</span>
+                                <span class="desc">Perfect normal alignment</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tilt & Azimuth (only active if Fixed is selected) -->
+                <div id="fixed-angle-controls">
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label for="slider-tilt"><i class="fa-solid fa-angle-up"></i> Panel Tilt Angle</label>
+                            <span class="control-value" id="val-tilt">35°</span>
+                        </div>
+                        <input type="range" id="slider-tilt" min="0" max="90" step="1" value="35">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label for="slider-azimuth"><i class="fa-solid fa-compass"></i> Panel Azimuth</label>
+                            <span class="control-value" id="val-azimuth">180° (South)</span>
+                        </div>
+                        <input type="range" id="slider-azimuth" min="0" max="360" step="5" value="180">
+                        <div class="azimuth-markers">
+                            <span>N (0°)</span>
+                            <span>E (90°)</span>
+                            <span>S (180°)</span>
+                            <span>W (270°)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- COLUMN 2: VISUALIZATION & ANALYTICS -->
+            <main class="main-workspace">
+                <!-- 2D Canvas Simulator -->
+                <div class="dashboard-card simulation-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-cube"></i> Real-Time Solar Ray Tracer</h2>
+                        <div class="canvas-badges">
+                            <span id="badge-tracking" class="badge">Fixed Mode</span>
+                            <span id="badge-reflection" class="badge bg-blue-trans">Albedo: 20%</span>
+                            <span id="badge-cooling" class="badge bg-cyan-trans hide">Active Cooling</span>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="simulation-canvas"></canvas>
+                        <!-- HUD overlays inside the canvas container for floating readings -->
+                        <div class="canvas-hud shadow-hud">
+                            <div class="hud-item">
+                                <div class="hud-label">Sun Elevation</div>
+                                <div class="hud-value" id="hud-sun-elev">45.0°</div>
+                            </div>
+                            <div class="hud-item">
+                                <div class="hud-label">Angle of Incidence</div>
+                                <div class="hud-value" id="hud-incidence">12.5°</div>
+                            </div>
+                            <div class="hud-item">
+                                <div class="hud-label">Solar Irradiance</div>
+                                <div class="hud-value" id="hud-irradiance">950 W/m²</div>
+                            </div>
+                            <div class="hud-item">
+                                <div class="hud-label">Cell Temperature</div>
+                                <div class="hud-value" id="hud-temp">48.2°C</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Dashboard & Charts -->
+                <div class="dashboard-card analytics-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Daily Performance Curve (24 Hours)</h2>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot color-baseline"></span>Baseline (Fixed Std Silicon)</span>
+                            <span class="legend-item"><span class="legend-dot color-optimized"></span>Active Config Yield</span>
+                        </div>
+                    </div>
+                    <div class="analytics-container">
+                        <canvas id="analytics-canvas"></canvas>
+                    </div>
+                </div>
+            </main>
+
+            <!-- COLUMN 3: QUESTS & INNOVATION SHOP -->
+            <aside class="sidebar-panel upgrades-sidebar">
+                
+                <!-- Section: Quest Board -->
+                <div class="panel-section-title">
+                    <i class="fa-solid fa-trophy"></i> SolarQuest Missions
+                </div>
+                <div class="quests-list">
+                    <!-- Quest 1 -->
+                    <div class="quest-card active" data-quest-id="sandbox">
+                        <div class="quest-icon"><i class="fa-solid fa-flask"></i></div>
+                        <div class="quest-info">
+                            <h4>Sandbox Experiment</h4>
+                            <p>Test various setups. Earn 1 EP for every 0.1 kWh generated.</p>
+                            <span class="quest-status-text">Active Mode</span>
+                        </div>
+                    </div>
+
+                    <!-- Quest 2 -->
+                    <div class="quest-card" data-quest-id="sahara">
+                        <div class="quest-icon"><i class="fa-solid fa-fire-flame-simple text-orange"></i></div>
+                        <div class="quest-info">
+                            <h4>1. Sahara Desert Furnace</h4>
+                            <p>Goal: Generate <b>18.0 kWh</b> in a day.<br>Challenge: Extreme ambient heat reduces solar efficiency. Use technology to cool the panels.</p>
+                            <div class="quest-progress-bar"><div class="quest-progress" style="width: 0%"></div></div>
+                            <span class="quest-status-text text-gold">Target: 18.0 kWh | Record: 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Quest 3 -->
+                    <div class="quest-card" data-quest-id="arctic">
+                        <div class="quest-icon"><i class="fa-solid fa-snowflake text-cyan"></i></div>
+                        <div class="quest-info">
+                            <h4>2. Arctic Albedo Capture</h4>
+                            <p>Goal: Generate <b>12.0 kWh</b> in a day.<br>Challenge: Low sun angles in Norway. Utilize highly reflective snow ground and dual-side capture.</p>
+                            <div class="quest-progress-bar"><div class="quest-progress" style="width: 0%"></div></div>
+                            <span class="quest-status-text text-gold">Target: 12.0 kWh | Record: 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Quest 4 -->
+                    <div class="quest-card" data-quest-id="equator">
+                        <div class="quest-icon"><i class="fa-solid fa-location-crosshairs text-green"></i></div>
+                        <div class="quest-info">
+                            <h4>3. Equatorial Tracking</h4>
+                            <p>Goal: Generate <b>22.0 kWh</b> in a day.<br>Challenge: Standard fixed panels miss peak overhead rays during sunrise/sunset. Maximize energy harvest.</p>
+                            <div class="quest-progress-bar"><div class="quest-progress" style="width: 0%"></div></div>
+                            <span class="quest-status-text text-gold">Target: 22.0 kWh | Record: 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Innovation Shop -->
+                <div class="panel-section-title mt-4">
+                    <i class="fa-solid fa-microchip"></i> Technology Innovations
+                </div>
+                <div class="upgrades-list">
+                    <!-- Upgrade 1: Bifacial -->
+                    <div class="upgrade-item" id="upgrade-bifacial">
+                        <div class="upgrade-header">
+                            <span class="upgrade-title"><i class="fa-solid fa-arrows-left-right-to-line"></i> Bifacial Panel Tech</span>
+                            <span class="upgrade-price">100 EP</span>
+                        </div>
+                        <p class="upgrade-desc">Absorb ground-reflected albedo light on the rear side of the panel. Up to +25% generation over high reflectance grounds.</p>
+                        <button class="btn-buy" data-upgrade="bifacial">Unlock & Install</button>
+                    </div>
+
+                    <!-- Upgrade 2: Tandem Cells -->
+                    <div class="upgrade-item" id="upgrade-tandem">
+                        <div class="upgrade-header">
+                            <span class="upgrade-title"><i class="fa-solid fa-layer-group"></i> Perovskite-Tandem Cell</span>
+                            <span class="upgrade-price">250 EP</span>
+                        </div>
+                        <p class="upgrade-desc">Layer multi-junction spectrum absorbers. Raises absolute standard panel efficiency from 18% to 30.5%.</p>
+                        <button class="btn-buy" data-upgrade="tandem">Unlock & Install</button>
+                    </div>
+
+                    <!-- Upgrade 3: Active Cooling -->
+                    <div class="upgrade-item" id="upgrade-cooling">
+                        <div class="upgrade-header">
+                            <span class="upgrade-title"><i class="fa-solid fa-droplet"></i> Active Liquid Cooling</span>
+                            <span class="upgrade-price">150 EP</span>
+                        </div>
+                        <p class="upgrade-desc">Spray cooling flow across panel backing. Keeps panels near ambient temperature, preventing heat efficiency fade.</p>
+                        <button class="btn-buy" data-upgrade="cooling">Unlock & Install</button>
+                    </div>
+
+                    <!-- Upgrade 4: ARC Coating -->
+                    <div class="upgrade-item" id="upgrade-arc">
+                        <div class="upgrade-header">
+                            <span class="upgrade-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Anti-Reflective Coating (ARC)</span>
+                            <span class="upgrade-price">75 EP</span>
+                        </div>
+                        <p class="upgrade-desc">Enhances photon transmission at steep angles of incidence, reducing ray bounce losses.</p>
+                        <button class="btn-buy" data-upgrade="arc">Unlock & Install</button>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- FOOTER & INFO SECTION -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <button class="btn-text-icon" id="btn-show-academy"><i class="fa-solid fa-graduation-cap"></i> Solar Physics Academy</button>
+                <span>SolarQuest Sandbox Dashboard - Developed for College Project Showcase</span>
+                <span>Time Model: 24h Loop</span>
+            </div>
+        </footer>
+
+        <!-- SOLAR PHYSICS ACADEMY MODAL -->
+        <div class="modal-backdrop" id="modal-academy">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-book-open text-amber"></i> Solar Physics Academy</h2>
+                    <button class="modal-close" id="btn-close-academy">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <section class="academy-section">
+                        <h3>1. Solar Irradiance on a Tilt</h3>
+                        <p>The total solar energy falling on a tilted panel ($I_{total}$) consists of three elements:</p>
+                        <ul>
+                            <li><strong>Direct Irradiance ($I_{dir}$):</strong> Rays coming directly from the sun. Calculated using the angle of incidence ($\theta$) between the sun rays and the panel's normal vector:
+                                <div class="math-expr">\[I_{dir} = DNI \times \cos(\theta)\]</div>
+                                where $DNI$ is Direct Normal Irradiance. If $\theta > 90^\circ$, no direct light hits the panel.
+                            </li>
+                            <li><strong>Diffuse Irradiance ($I_{diff}$):</strong> Scattered light in the atmosphere. Approximated by the sky view factor:
+                                <div class="math-expr">\[I_{diff} = DHI \times \frac{1 + \cos(\beta)}{2}\]</div>
+                                where $\beta$ is the tilt angle, and $DHI$ is Diffuse Horizontal Irradiance.
+                            </li>
+                            <li><strong>Albedo/Reflected Irradiance ($I_{ref}$):</strong> Rays reflecting off the ground surface:
+                                <div class="math-expr">\[I_{ref} = (DNI \times \sin(\alpha) + DHI) \times \text{Albedo} \times \frac{1 - \cos(\beta)}{2}\]</div>
+                                where $\alpha$ is the Sun's elevation angle. Highly reflective ground surfaces (like snow) yield higher albedo.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="academy-section">
+                        <h3>2. The Angle of Incidence ($\theta$)</h3>
+                        <p>To compute the direct sunlight captured, we solve the geometric dot product between the Sun vector and the Panel normal vector:</p>
+                        <div class="math-expr">
+                            \[\cos(\theta) = \sin(\alpha)\cos(\beta) + \cos(\alpha)\sin(\beta)\cos(\psi_s - \gamma)\]
+                        </div>
+                        <p>Where:
+                            <br>• $\alpha$ = Sun elevation/altitude angle
+                            <br>• $\beta$ = Panel tilt angle (from horizontal)
+                            <br>• $\psi_s$ = Sun azimuth angle (compass heading)
+                            <br>• $\gamma$ = Panel azimuth angle (compass heading)
+                        </p>
+                    </section>
+
+                    <section class="academy-section">
+                        <h3>3. Temperature Coefficient Loss</h3>
+                        <p>Solar cells degrade in electrical efficiency as they heat up. The cell temperature ($T_{cell}$) is computed as:</p>
+                        <div class="math-expr">
+                            \[T_{cell} = T_{ambient} + \left( I_{total} \times \frac{NOCT - 20}{800} \right)\]
+                        </div>
+                        <p>Where $NOCT$ is the Nominal Operating Cell Temperature (usually around $45^\circ\text{C}$). For every degree above $25^\circ\text{C}$, the silicon cell loses power output by approximately <strong>-0.4% / °C</strong>. In desert conditions, panels can reach $70^\circ\text{C}$, losing up to 18% of their rated output! <em>Active liquid cooling</em> mitigates this effect by removing accumulated heat.</p>
+                    </section>
+
+                    <section class="academy-section">
+                        <h3>4. Bifacial & Tandem Innovation</h3>
+                        <ul>
+                            <li><strong>Bifacial Modules:</strong> Traditional cells have an opaque back sheet. Bifacial cells have transparent glass on both sides, allowing energy capture from albedo bounce. They benefit from a bifaciality factor (usually 70-80% of front efficiency).</li>
+                            <li><strong>Perovskite-Silicon Tandem:</strong> By stacking a high-bandgap perovskite cell on top of a low-bandgap silicon cell, the tandem module captures different wavelengths of the solar spectrum, shattering the single-junction theoretical Shockley-Queisser limit of ~29% and yielding real-world efficiency of over 30%.</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUEST COMPLETE MODAL -->
+        <div class="modal-backdrop" id="modal-success">
+            <div class="modal-card mini-modal success-modal">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-circle-check text-green text-lg animate-bounce"></i> Mission Accomplished!</h2>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="success-quest-name" id="success-quest-title">Sahara Desert Furnace</p>
+                    <p class="success-message">You successfully maximized solar yields by implementing innovative technologies and optimal configurations.</p>
+                    
+                    <div class="success-metrics">
+                        <div class="metric-box">
+                            <span class="lbl">Energy Yield</span>
+                            <span class="val" id="success-yield">18.42 kWh</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="lbl">Reward Points</span>
+                            <span class="val text-gold" id="success-reward">+150 EP</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" id="btn-success-close">Return to Sandbox</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="app.js"></script>
+</body>
+</html>
